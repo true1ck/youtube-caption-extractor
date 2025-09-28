@@ -54,11 +54,25 @@ def clean_filename(filename):
 def index():
     return render_template('index.html')
 
+@app.route('/terms')
+def terms():
+    return render_template('terms.html')
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
 @app.route('/extract', methods=['POST'])
 def extract_captions():
     try:
         data = request.get_json()
         youtube_url = data.get('url', '').strip()
+        consent = data.get('consent', False)
+        content_permission = data.get('content_permission', False)
+        
+        # Check legal consent
+        if not consent or not content_permission:
+            return jsonify({'error': 'Legal consent required. Please accept terms and confirm content permission.'}), 403
         
         if not youtube_url:
             return jsonify({'error': 'Please provide a YouTube URL'}), 400

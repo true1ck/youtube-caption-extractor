@@ -204,6 +204,24 @@
                 >
             </div>
             
+            <!-- Legal Consent Section -->
+            <div class="form-group" style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3 style="color: #333; margin-bottom: 15px;">Legal Consent Required</h3>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="consentCheckbox" required style="margin-right: 8px;">
+                    I agree to the <a href="/terms" target="_blank" style="color: #667eea;">Terms of Service</a> and 
+                    <a href="/privacy" target="_blank" style="color: #667eea;">Privacy Policy</a>
+                </label>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="contentPermission" required style="margin-right: 8px;">
+                    I confirm I have permission to extract captions from this video
+                </label>
+                <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                    <strong>Note:</strong> This tool is for educational and internal use only. 
+                    Commercial use requires content creator permission.
+                </p>
+            </div>
+            
             <button type="submit" class="btn" id="extractBtn">
                 Extract Captions
             </button>
@@ -240,12 +258,30 @@
             result.style.display = 'none';
             
             try {
+                // Check legal consent
+                const consent = document.getElementById('consentCheckbox').checked;
+                const contentPermission = document.getElementById('contentPermission').checked;
+                
+                if (!consent || !contentPermission) {
+                    result.className = 'result error';
+                    result.innerHTML = `
+                        <h3>❌ Legal Consent Required</h3>
+                        <p>Please check both consent boxes to proceed with caption extraction.</p>
+                    `;
+                    result.style.display = 'block';
+                    return;
+                }
+                
                 const response = await fetch('/extract', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ url: url })
+                    body: JSON.stringify({ 
+                        url: url,
+                        consent: consent,
+                        content_permission: contentPermission
+                    })
                 });
                 
                 const data = await response.json();
